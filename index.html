@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연도별 외국인 관광객 국적 순위 변화</title>
+<style>
+:root{color-scheme:dark;--surface:#142337;--muted:#b1c3d6;--rule:#304258;--text:#f5f8fc}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% 0%,#233e57 0%,transparent 47rem),#101b2b;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}
+main{max-width:1220px;margin:auto;padding:46px 42px 34px}
+header{border-top:1px solid #69869f;padding-top:22px;margin-bottom:27px}
+.period{color:#9ce6d9;font-size:.85rem;font-weight:700;letter-spacing:.12em}
+h1{font-size:clamp(1.95rem,4.25vw,3.55rem);line-height:1.18;letter-spacing:-.065em;margin:10px 0 12px;word-break:keep-all}
+p{margin:0;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:20px;box-shadow:0 18px 55px #080e1c45;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;padding:19px 24px 12px}
+h2{font-size:1.19rem;letter-spacing:-.035em;margin:0}
+.hint{font-size:.87rem}
+.chart-wrap{position:relative;padding:0 16px}
+svg{display:block;width:100%;height:435px;overflow:visible;font-family:inherit}
+svg text{fill:var(--muted);font-size:14px;user-select:none}
+svg .country{font-weight:700;font-size:14px}
+svg .year{fill:var(--text);font-weight:700;font-size:15px}
+.point{cursor:pointer;outline:none}
+.point .halo{opacity:0}
+.point:focus .halo,.point:hover .halo{opacity:1}
+.series{transition:opacity .18s}
+.series.dim{opacity:.15}
+.tooltip{position:absolute;z-index:2;pointer-events:none;min-width:145px;padding:10px 14px;border:1px solid #627891;background:#0b1726;color:#f5f8fc;box-shadow:0 8px 24px #0007;border-radius:10px;font-size:.87rem;font-variant-numeric:tabular-nums}
+.tooltip strong{display:block;font-size:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:7px;padding:14px 24px 18px;border-top:1px solid #2a3b50}
+button{background:#1a2b40;border:1px solid #354960;color:var(--text);border-radius:100px;font:inherit;font-size:.875rem;padding:5px 11px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+button:hover,button[aria-pressed=true]{background:#2b4058;border-color:#91a7bd}
+button:focus-visible,summary:focus-visible{outline:2px solid #9ce6d9;outline-offset:3px}
+.swatch{width:9px;height:9px;border-radius:50%;background:var(--swatch)}
+footer{margin-top:17px;font-size:.85rem;color:var(--muted)}
+footer strong{color:var(--text)}
+details{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;width:max-content;color:var(--text)}
+.tables{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:12px}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--text);font-weight:700;margin-bottom:5px}
+td,th{padding:4px 5px;border-bottom:1px solid var(--rule)}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+@media(max-width:720px){main{padding:28px 16px 25px}header{margin-bottom:20px}.panel-head{padding:16px 14px 8px}.chart-wrap{padding:0 5px}.legend{padding:11px 13px 14px}.tables{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:360px){.tables{grid-template-columns:1fr}svg .country{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.series{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="period">2022–2025년</div>
+<h1>연도별 외국인 관광객 국적 순위 변화</h1>
+<p>한국을 방문한 외국인 관광객의 연도별 상위 10개 국적</p>
+</header>
+<section class="panel" aria-labelledby="chart-title">
+<div class="panel-head"><h2 id="chart-title">국적별 순위</h2><p class="hint">점에 마우스를 올리거나 누르면 관광객 수를 볼 수 있습니다.</p></div>
+<div class="chart-wrap">
+<svg id="chart" role="group" aria-label="2022년부터 2025년까지 국적별 관광객 순위. 위에서부터 1위에서 10위입니다."></svg>
+<div id="tooltip" class="tooltip" aria-hidden="true" hidden></div>
+</div>
+<div class="legend" id="legend" role="group" aria-label="강조할 국적 선택"></div>
+</section>
+<footer>
+<p><strong>출처</strong> KOSIS, 한국관광공사</p>
+<p>월별 ‘관광’ 인원을 합산했습니다. 전체 합계, 대륙 소계, 지역 묶음과 기타·미분류 항목은 순위에서 제외했습니다. 2022년 일부 국적의 빈 셀은 합산에서 제외했으며, 표시된 상위 10개 국적은 모두 12개월 수치가 있습니다.</p>
+<details><summary>연도별 관광객 수 표 보기</summary><div id="tables" class="tables"></div></details>
+</footer>
+</main>
+<script id="ranks" type="application/json">{"2022":[["미국",369211],["일본",259031],["태국",154744],["싱가포르",152975],["필리핀",95685],["베트남",84866],["중국",66523],["대만",64652],["말레이시아",59324],["홍콩",58316]],"2023":[["일본",2258375],["중국",1461827],["대만",948560],["미국",851033],["홍콩",397293],["태국",331229],["싱가포르",326390],["베트남",242360],["말레이시아",234945],["필리핀",180238]],"2024":[["중국",3723942],["일본",3156390],["대만",1459166],["미국",1048701],["홍콩",564643],["싱가포르",353779],["베트남",282142],["필리핀",280745],["말레이시아",268168],["태국",265740]],"2025":[["중국",4548953],["일본",3571671],["대만",1875104],["미국",1207177],["홍콩",616237],["싱가포르",380872],["필리핀",333245],["말레이시아",295848],["태국",269928],["베트남",265099]]}</script>
+<script>
+const data = JSON.parse(document.querySelector('#ranks').textContent);
+const years = Object.keys(data);
+const countries = data[years.at(-1)].map(([name]) => name);
+const colors = ['#f3aebf','#aebdff','#8bdfd2','#f9cc8f','#d9adf1','#8ecdf7','#c9dfa4','#f0b59d','#f5de91','#a4e2b1'];
+const number = new Intl.NumberFormat('ko-KR');
+const svg = document.querySelector('#chart');
+const wrap = document.querySelector('.chart-wrap');
+const tooltip = document.querySelector('#tooltip');
+const legend = document.querySelector('#legend');
+const tables = document.querySelector('#tables');
+const ns = 'http://www.w3.org/2000/svg';
+let selection = null;
+let hovered = null;
+let pinned = null;
+
+function draw(parent, tag, attrs, label) {
+  const node = document.createElementNS(ns, tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (label !== undefined) node.textContent = label;
+  parent.append(node);
+  return node;
+}
+
+function emphasize() {
+  const active = hovered || selection;
+  for (const series of svg.querySelectorAll('.series')) {
+    series.classList.toggle('dim', Boolean(active && active !== series.dataset.country));
+  }
+  for (const button of legend.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.country === selection));
+  }
+}
+
+function closeTip() {
+  pinned = null;
+  hovered = null;
+  tooltip.hidden = true;
+  emphasize();
+}
+
+function showTip(name, year, rank, count, point) {
+  hovered = name;
+  emphasize();
+  const title = document.createElement('strong');
+  title.textContent = name;
+  tooltip.replaceChildren(title, document.createTextNode(year + '년 · ' + rank + '위'), document.createElement('br'), document.createTextNode(number.format(count) + '명'));
+  tooltip.hidden = false;
+  const bounds = wrap.getBoundingClientRect();
+  const dot = point.getBoundingClientRect();
+  const left = dot.left + dot.width / 2 - bounds.left;
+  const top = dot.top + dot.height / 2 - bounds.top;
+  const preferred = left + tooltip.offsetWidth + 16 < bounds.width ? left + 14 : left - tooltip.offsetWidth - 14;
+  tooltip.style.left = Math.max(4, preferred) + 'px';
+  tooltip.style.top = Math.max(2, Math.min(top - 38, bounds.height - tooltip.offsetHeight - 2)) + 'px';
+}
+
+function render() {
+  closeTip();
+  const width = svg.clientWidth;
+  if (width === 0) return;
+  const left = width < 540 ? 55 : 86;
+  const right = width - (width < 540 ? 68 : 130);
+  const x = index => left + (right - left) * index / 3;
+  const y = rank => 30 + (rank - 1) * 37;
+  svg.setAttribute('viewBox', '0 0 ' + width + ' 435');
+  svg.replaceChildren();
+  for (let rank = 1; rank <= 10; rank++) {
+    draw(svg, 'line', {x1:left-9,x2:right+9,y1:y(rank),y2:y(rank),stroke:'#2c3f55','stroke-dasharray':'3 4'});
+    draw(svg, 'text', {x:left-22,y:y(rank)+5,'text-anchor':'end'}, rank + '위');
+  }
+  years.forEach((year, index) => {
+    draw(svg, 'line', {x1:x(index),x2:x(index),y1:15,y2:382,stroke:'#3d5168'});
+    draw(svg, 'text', {x:x(index),y:408,class:'year','text-anchor':'middle'}, year + '년');
+  });
+
+  const marks = draw(svg, 'g', {});
+  countries.forEach((name, index) => {
+    const color = colors[index];
+    const positions = years.map((year, i) => {
+      const rank = data[year].findIndex(([country]) => country === name) + 1;
+      return {year,rank,count:data[year][rank-1][1],x:x(i),y:y(rank)};
+    });
+    const lines = draw(svg, 'g', {class:'series','data-country':name,'pointer-events':'none'});
+    svg.insertBefore(lines, marks);
+    const path = positions.map((p, i) => {
+      if (!i) return 'M ' + p.x + ' ' + p.y;
+      const previous = positions[i-1];
+      const middle = (previous.x + p.x) / 2;
+      return 'C ' + middle + ' ' + previous.y + ' ' + middle + ' ' + p.y + ' ' + p.x + ' ' + p.y;
+    }).join(' ');
+    draw(lines, 'path', {d:path,stroke:color,'stroke-width':3.5,fill:'none','stroke-linecap':'round'});
+    const points = draw(marks, 'g', {class:'series','data-country':name});
+    draw(points, 'text', {x:right+15,y:positions.at(-1).y+5,style:'fill:'+color,class:'country'}, name);
+    for (const p of positions) {
+      const label = name + ', ' + p.year + '년 ' + p.rank + '위, ' + number.format(p.count) + '명';
+      const point = draw(points, 'g', {class:'point',tabindex:0,role:'button','aria-label':label});
+      draw(point, 'circle', {cx:p.x,cy:p.y,r:16,fill:'transparent'});
+      draw(point, 'circle', {cx:p.x,cy:p.y,r:11,fill:color,class:'halo','fill-opacity':.27});
+      draw(point, 'circle', {cx:p.x,cy:p.y,r:5.8,fill:color,stroke:'#142337','stroke-width':2});
+      const reveal = () => showTip(name,p.year,p.rank,p.count,point);
+      point.addEventListener('pointerenter', () => { if (!pinned) reveal(); });
+      point.addEventListener('pointerleave', () => { if (!pinned && document.activeElement !== point) closeTip(); });
+      point.addEventListener('focus', () => { if (pinned && pinned !== point) pinned = null; reveal(); });
+      point.addEventListener('blur', () => { if (!pinned) closeTip(); });
+      const togglePoint = () => {
+        if (pinned === point) closeTip();
+        else { pinned = point; reveal(); }
+      };
+      point.addEventListener('click', togglePoint);
+      point.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); togglePoint(); }
+      });
+    }
+  });
+  emphasize();
+}
+
+countries.forEach((name, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.country = name;
+  const dot = document.createElement('span');
+  dot.className = 'swatch';
+  dot.style.setProperty('--swatch', colors[index]);
+  button.append(dot, name);
+  button.addEventListener('click', () => {
+    selection = selection === name ? null : name;
+    closeTip();
+  });
+  legend.append(button);
+});
+
+for (const year of years) {
+  const table = document.createElement('table');
+  table.innerHTML = '<caption>' + year + '년</caption><thead><tr><th scope="col">순위</th><th scope="col">국적</th><th scope="col">관광객</th></tr></thead>';
+  const body = table.createTBody();
+  data[year].forEach(([name,count],i) => {
+    const row = body.insertRow();
+    for (const value of [i+1,name,number.format(count)+'명']) row.insertCell().textContent = value;
+  });
+  tables.append(table);
+}
+
+document.addEventListener('pointerdown', event => { if (!event.target.closest('.point')) closeTip(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTip(); });
+render();
+new ResizeObserver(entries => {
+  if (Number(svg.getAttribute('viewBox')?.split(' ')[2]) !== svg.clientWidth) render();
+}).observe(svg);
+</script>
+</body>
+</html>
